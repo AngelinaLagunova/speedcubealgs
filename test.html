@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<title>Динамическое меню</title>
+<style>
+  ul { list-style-type: none; padding-left: 20px; }
+  li { cursor: pointer; margin: 5px 0; }
+  .nested { display: none; }
+  .expanded > .nested { display: block; }
+</style>
+</head>
+<body>
+
+<div id="menu"></div>
+
+<script>
+arr = {
+    "название первой кнопки первого меню": {
+        "название первой кнопки второго меню":{
+        "название первой кнопки третьего меню":"/mydir/a.html/", 
+        "название второй кнопки третьего меню": "/jhkdjf/jdjhd.html/", 
+        "название третьей кнопки третьего меню":"/jgh/djf.html"
+        },
+        "название второй кнопки второго меню":{
+        "название первой кнопки третьего меню":"/mydir/a.html/", 
+        "название второй кнопки третьего меню": "/jhkdjf/jdjhd.html/", 
+        "название третьей кнопки третьего меню":"/jgh/djf.html"
+        }
+    },
+    "название второй кнопки первого меню": {
+        "название первой кнопки второго меню":{
+        "название первой кнопки третьего меню":"/mydir/a.html/", 
+        "название второй кнопки третьего меню": "/jhkdjf/jdjhd.html/", 
+        "название третьей кнопки третьего меню":"/jgh/djf.html"
+        },
+        "название второй кнопки второго меню":{
+        "название первой кнопки третьего меню":"/mydir/a.html/", 
+        "название второй кнопки третьего меню": "/jhkdjf/jdjhd.html/", 
+        "название третьей кнопки третьего меню":"/jgh/djf.html"
+        }
+    },
+    "название третьей кнопки первого меню": {
+        "название первой кнопки второго меню":{
+        "название первой кнопки третьего меню":"/mydir/a.html/", 
+        "название второй кнопки третьего меню": "/jhkdjf/jdjhd.html/", 
+        "название третьей кнопки третьего меню":"/jgh/djf.html"
+        },
+        "название второй кнопки второго меню":{
+        "название первой кнопки третьего меню":"/mydir/a.html/", 
+        "название второй кнопки третьего меню": "/jhkdjf/jdjhd.html/", 
+        "название третьей кнопки третьего меню":"/jgh/djf.html"
+        }
+    }
+}
+
+
+function createMenu(data, container) {
+    const ul = document.createElement('ul');
+
+    for (const key in data) {
+        const li = document.createElement('li');
+        li.textContent = key; // Надпись элемента меню
+
+        // Проверяем, есть ли внутри объект
+        if (typeof data[key] === 'object' && data[key] !== null && !Array.isArray(data[key])) {
+            // Создаём вложенный список
+            const nestedContainer = document.createElement('div');
+            nestedContainer.className = 'nested';
+
+            // Рекурсивно создаём подменю
+            createMenu(data[key], nestedContainer);
+
+            // Кликабельное событие для раскрытия/сжатия подменю
+            li.addEventListener('click', function(e) {
+                e.stopPropagation();
+                this.classList.toggle('expanded');
+            });
+
+            li.appendChild(nestedContainer);
+        } else {
+            // Это ссылка, добавляем real переход
+            const link = document.createElement('a');
+            link.href = data[key];
+            link.textContent = key;
+            link.style.textDecoration = 'none';
+            link.style.color = 'blue';
+
+            // Вешаем событие, чтобы не раскрывать подменю при клике по ссылке
+            link.addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
+
+            // Оборачивание ссылки
+            li.textContent = '';
+            li.appendChild(link);
+        }
+
+        ul.appendChild(li);
+    }
+    container.appendChild(ul);
+}
+
+// Инициализация меню
+const menuContainer = document.getElementById('menu');
+createMenu(arr, menuContainer);
+</script>
+
+</body>
+</html>
